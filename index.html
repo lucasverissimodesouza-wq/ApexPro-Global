@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>ApexPro Global — Profissionais 24/7</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET E VARIÁVEIS ===== */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --bg-body: #f4f7fc; --bg-card: #ffffff; --bg-header: rgba(255,255,255,0.92);
+            --text-primary: #1a2634; --text-muted: #6b7280; --border-color: #e9edf2;
+            --shadow: 0 4px 20px rgba(0,0,0,0.04); --shadow-hover: 0 16px 40px rgba(15,23,42,0.12);
+            --input-bg: #ffffff; --toggle-bg: #e9edf2;
+            --primary: #0f172a; --primary-light: #1e293b; --accent: #f59e0b;
+            --success: #059669; --danger: #dc2626; --heart: #ef4444;
+        }
+        [data-theme="dark"] {
+            --bg-body: #0f172a; --bg-card: #1e293b; --bg-header: rgba(15,23,42,0.95);
+            --text-primary: #f1f5f9; --text-muted: #94a3b8; --border-color: #334155;
+            --shadow: 0 4px 20px rgba(0,0,0,0.4); --shadow-hover: 0 16px 40px rgba(245,158,11,0.15);
+            --input-bg: #1e293b; --toggle-bg: #334155; --primary: #f59e0b; --primary-light: #d97706;
+            --heart: #f87171;
+        }
+        body { font-family:'Inter',sans-serif; background:var(--bg-body); color:var(--text-primary); min-height:100vh; display:flex; flex-direction:column; transition:background 0.3s; opacity:0; animation:fadeIn 0.5s forwards; }
+        @keyframes fadeIn { to { opacity:1; } }
+        ::-webkit-scrollbar { width:6px; } ::-webkit-scrollbar-track { background:var(--border-color); } ::-webkit-scrollbar-thumb { background:var(--primary); border-radius:10px; }
+        .container { max-width:1280px; margin:0 auto; padding:0 20px; width:100%; }
+        #splash { position:fixed; inset:0; background:var(--primary); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; font-size:24px; font-weight:900; transition:opacity 0.8s; }
+        #splash.hidden { opacity:0; pointer-events:none; }
+        #splash .loader { width:60px; height:60px; border:6px solid rgba(255,255,255,0.2); border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; margin-bottom:20px; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        header { background:var(--bg-header); backdrop-filter:blur(8px); border-bottom:1px solid var(--border-color); padding:10px 0; position:sticky; top:0; z-index:50; transition:background 0.3s; }
+        .header-content { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+        .logo { font-size:22px; font-weight:900; display:flex; align-items:center; gap:6px; color:var(--text-primary); }
+        .logo i { color:var(--accent); font-size:26px; }
+        .logo span { background:linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .nav-links { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+        .nav-links a, .nav-links button { text-decoration:none; color:var(--text-muted); font-weight:500; font-size:12px; padding:5px 10px; border-radius:30px; background:transparent; border:none; cursor:pointer; font-family:inherit; transition:0.2s; }
+        .nav-links a:hover, .nav-links button:hover { background:var(--toggle-bg); color:var(--primary); }
+        .nav-links .btn-primary { background:var(--primary); color:white; padding:6px 16px; border-radius:40px; font-weight:600; box-shadow:0 4px 12px rgba(15,23,42,0.2); }
+        .nav-links .btn-primary:hover { background:var(--primary-light); transform:scale(1.02); }
+        .user-badge { display:flex; align-items:center; gap:6px; background:var(--toggle-bg); padding:3px 10px 3px 6px; border-radius:40px; }
+        .user-badge i { font-size:20px; color:var(--accent); }
+        .user-badge span { font-weight:600; font-size:12px; }
+        .btn-logout { background:none; border:none; color:var(--danger); cursor:pointer; font-weight:600; font-size:11px; padding:0 4px; }
+        .theme-toggle, .mic-toggle { background:var(--toggle-bg); border:none; border-radius:40px; padding:5px 10px; cursor:pointer; font-size:14px; transition:0.3s; display:inline-flex; align-items:center; gap:4px; }
+        .mic-toggle.listening { background:var(--danger); color:white; animation:pulse 1.5s infinite; }
+        @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(220,38,38,0.4)} 70%{box-shadow:0 0 0 10px transparent} }
+        .trust-badge { font-size:10px; color:var(--text-muted); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+        .trust-badge i { color:var(--accent); }
+        main { flex:1; padding:16px 0 30px; }
+        .page { display:none; animation:fadeUp 0.4s ease; }
+        .page.active { display:block; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(15px)} to{opacity:1;transform:translateY(0)} }
+        .card-dash { background:var(--bg-card); border-radius:24px; padding:20px; box-shadow:var(--shadow); border:1px solid var(--border-color); margin-bottom:16px; transition:background 0.3s; }
+        .flex-row { display:flex; gap:16px; flex-wrap:wrap; }
+        .flex-1 { flex:1; min-width:200px; }
+        .sector-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+        .sector-tab { padding:6px 16px; border-radius:30px; border:1px solid var(--border-color); background:transparent; cursor:pointer; font-weight:600; font-size:12px; transition:0.2s; color:var(--text-muted); }
+        .sector-tab.active { background:var(--primary); color:white; border-color:var(--primary); }
+        .sector-tab:hover:not(.active) { background:var(--toggle-bg); }
+        .categories-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:12px; }
+        .cat-card { background:var(--bg-card); border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; border:1px solid var(--border-color); transition:0.25s; }
+        .cat-card:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:var(--shadow-hover); }
+        .cat-card i { font-size:24px; color:var(--accent); display:block; margin-bottom:4px; }
+        .cat-card span { font-weight:600; font-size:12px; }
+        .pro-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; margin-top:12px; }
+        .pro-card { background:var(--bg-card); border-radius:20px; padding:18px; border:1px solid var(--border-color); transition:0.25s; position:relative; }
+        .pro-card:hover { border-color:var(--primary); box-shadow:var(--shadow-hover); transform:translateY(-3px); }
+        .pro-card .badge { position:absolute; top:10px; right:10px; background:var(--accent); color:black; font-size:9px; font-weight:800; padding:3px 10px; border-radius:30px; }
+        .pro-card .avatar { width:44px; height:44px; border-radius:50%; background:var(--primary); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; margin-bottom:6px; }
+        .pro-card .name { font-size:16px; font-weight:700; display:flex; align-items:center; gap:6px; }
+        .pro-card .name .fav-btn { background:none; border:none; cursor:pointer; font-size:16px; color:var(--text-muted); transition:0.2s; }
+        .pro-card .name .fav-btn.fav { color:var(--heart); }
+        .pro-card .cat { color:var(--text-muted); font-size:12px; margin:2px 0 4px; }
+        .pro-card .rating { color:var(--accent); margin:4px 0; font-size:13px; }
+        .pro-card .price { font-weight:700; font-size:17px; color:var(--primary); }
+        .btn-book { background:var(--primary); color:white; border:none; padding:8px; border-radius:40px; font-weight:600; width:100%; margin-top:10px; cursor:pointer; transition:0.2s; }
+        .btn-book:hover { background:var(--primary-light); }
+        .btn-sm { padding:4px 12px; border-radius:40px; border:none; font-weight:600; cursor:pointer; font-size:11px; }
+        .btn-sm.accept { background:var(--success); color:white; }
+        .btn-sm.reject { background:var(--danger); color:white; }
+        .btn-sm.finish { background:var(--primary); color:white; }
+        .btn-sm.primary { background:var(--primary); color:white; }
+        .status-badge { padding:2px 10px; border-radius:30px; font-size:10px; font-weight:700; }
+        .status-badge.pending { background:#fef3c7; color:#d97706; }
+        .status-badge.confirmed { background:#dbeafe; color:#1e40af; }
+        .status-badge.completed { background:#d1fae5; color:var(--success); }
+        .status-badge.cancelled { background:#fee2e2; color:var(--danger); }
+        .auth-form { max-width:400px; margin:16px auto; background:var(--bg-card); padding:28px 24px; border-radius:28px; box-shadow:var(--shadow); border:1px solid var(--border-color); }
+        .auth-form input, .auth-form select { width:100%; padding:10px 14px; border:1px solid var(--border-color); border-radius:14px; margin-bottom:12px; font-size:14px; background:var(--input-bg); color:var(--text-primary); }
+        .auth-form input:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 3px rgba(15,23,42,0.1); }
+        .auth-form .btn-submit { width:100%; padding:12px; background:var(--primary); color:white; border:none; border-radius:40px; font-weight:700; font-size:14px; cursor:pointer; }
+        .toggle-link { color:var(--primary); cursor:pointer; font-weight:600; }
+        .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px); display:none; justify-content:center; align-items:center; z-index:999; }
+        .modal-overlay.open { display:flex; }
+        .modal-box { background:var(--bg-card); max-width:520px; width:94%; padding:24px; border-radius:28px; animation:fadeUp 0.25s; max-height:95vh; overflow-y:auto; border:1px solid var(--border-color); }
+        .modal-box h3 { font-size:19px; margin-bottom:4px; }
+        .detail-line { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border-color); font-size:14px; }
+        .payment-tabs { display:flex; gap:4px; margin:10px 0; border-bottom:1px solid var(--border-color); padding-bottom:8px; flex-wrap:wrap; }
+        .payment-tabs button { flex:1; padding:6px; border:1px solid var(--border-color); background:transparent; border-radius:40px; font-weight:600; cursor:pointer; transition:0.2s; color:var(--text-primary); font-size:12px; min-width:70px; }
+        .payment-tabs button.active { background:var(--primary); color:white; border-color:var(--primary); }
+        .pix-area { text-align:center; padding:10px 0; }
+        .pix-area canvas { background:white; border-radius:16px; padding:4px; max-width:160px; margin:0 auto; display:block; }
+        .pix-key { background:var(--toggle-bg); padding:4px 12px; border-radius:40px; font-family:monospace; margin:8px 0; display:inline-block; font-size:12px; }
+        .btn-pay { width:100%; padding:12px; background:var(--success); color:white; border:none; border-radius:40px; font-weight:700; font-size:16px; cursor:pointer; margin-top:12px; }
+        .btn-pay:disabled { opacity:0.6; cursor:not-allowed; }
+        .toast { position:fixed; bottom:20px; right:20px; background:#1f2937; color:white; padding:12px 20px; border-radius:14px; font-weight:500; box-shadow:0 12px 30px rgba(0,0,0,0.3); z-index:9999; animation:fadeUp 0.3s; display:none; max-width:360px; font-size:14px; }
+        .toast.show { display:block; }
+        .toast.success { background:var(--success); }
+        .toast.error { background:var(--danger); }
+        .chat-float { position:fixed; bottom:20px; left:20px; background:var(--primary); color:white; width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 6px 20px rgba(15,23,42,0.4); cursor:pointer; z-index:100; border:none; transition:0.2s; }
+        .chat-float:hover { transform:scale(1.05); }
+        .chat-window { position:fixed; bottom:80px; left:20px; width:300px; max-height:400px; background:var(--bg-card); border-radius:20px; box-shadow:var(--shadow-hover); border:1px solid var(--border-color); display:none; flex-direction:column; z-index:101; overflow:hidden; }
+        .chat-window.open { display:flex; }
+        .chat-header { background:var(--primary); color:white; padding:10px 14px; font-weight:700; font-size:13px; display:flex; justify-content:space-between; align-items:center; }
+        .chat-header .close-btn { background:none; border:none; color:white; cursor:pointer; font-size:16px; }
+        .chat-messages { padding:10px; flex:1; overflow-y:auto; max-height:250px; }
+        .chat-messages .msg { margin-bottom:6px; padding:6px 12px; border-radius:14px; background:var(--toggle-bg); max-width:80%; font-size:13px; }
+        .chat-messages .msg.me { background:var(--primary); color:white; margin-left:auto; }
+        .chat-messages .msg.ai { background:var(--accent); color:black; }
+        .chat-input { display:flex; border-top:1px solid var(--border-color); }
+        .chat-input input { flex:1; padding:10px 12px; border:none; background:transparent; color:var(--text-primary); font-size:13px; outline:none; }
+        .chat-input button { background:var(--primary); color:white; border:none; padding:10px 16px; cursor:pointer; }
+        .settings-group { margin:10px 0; }
+        .settings-group label { font-weight:600; display:block; margin-bottom:3px; font-size:13px; }
+        .settings-group input, .settings-group select { width:100%; padding:8px 12px; border:1px solid var(--border-color); border-radius:12px; background:var(--input-bg); color:var(--text-primary); font-size:13px; }
+        .commission-edit { display:flex; gap:8px; align-items:center; margin:4px 0; flex-wrap:wrap; }
+        .commission-edit input { width:80px; padding:4px 8px; border-radius:8px; border:1px solid var(--border-color); background:var(--input-bg); color:var(--text-primary); font-size:13px; }
+        @media (max-width:640px) {
+            .header-content { flex-direction:column; align-items:stretch; }
+            .nav-links { justify-content:center; flex-wrap:wrap; }
+            .modal-box { padding:16px; }
+            .chat-window { width:90%; left:5%; }
+            .pro-list { grid-template-columns:1fr; }
+            .trust-badge { font-size:8px; flex-wrap:wrap; justify-content:center; }
+            .sector-tabs { gap:4px; }
+            .sector-tab { font-size:10px; padding:4px 10px; }
+        }
+        footer { background:var(--bg-card); border-top:1px solid var(--border-color); padding:16px 0; text-align:center; color:var(--text-muted); font-size:12px; }
+        .text-muted { color:var(--text-muted); }
+        .hidden { display:none !important; }
+    </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash"><div class="loader"></div><div><i class="fas fa-globe-americas"></i> ApexPro Global</div><div style="font-size:14px;font-weight:400;opacity:0.7;margin-top:8px;">Carregando o império...</div></div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- CHAT FLUTUANTE -->
+<button class="chat-float" onclick="toggleChat()"><i class="fas fa-comment-dots"></i></button>
+<div class="chat-window" id="chatWindow">
+    <div class="chat-header"><span><i class="fas fa-robot"></i> IA ApexPro</span><button class="close-btn" onclick="toggleChat()"><i class="fas fa-times"></i></button></div>
+    <div class="chat-messages" id="chatMessages"><div class="msg ai">Olá! Sou a IA da ApexPro. Como posso ajudar?</div></div>
+    <div class="chat-input"><input type="text" id="chatInput" placeholder="Digite sua pergunta..." onkeypress="if(event.key==='Enter') sendChatMessage()"><button onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button></div>
+</div>
+
+<!-- MODAL PAGAMENTO -->
+<div class="modal-overlay" id="paymentModal">
+    <div class="modal-box">
+        <h3><i class="fas fa-lock" style="color:var(--accent);"></i> Checkout</h3>
+        <div id="paymentDetails">
+            <div class="detail-line"><span>Profissional</span> <span id="payProName">-</span></div>
+            <div class="detail-line"><span>Serviço</span> <span id="payCat">-</span></div>
+            <div class="detail-line"><span>Total</span> <span id="payTotal">R$ 0</span></div>
+            <div class="detail-line" style="font-size:12px;background:var(--toggle-bg);padding:4px 8px;border-radius:8px;"><span>Comissão</span> <span id="payCommissionDisplay">10%</span></div>
+        </div>
+        <div class="payment-tabs">
+            <button class="active" onclick="switchPaymentTab('card')">Cartão</button>
+            <button onclick="switchPaymentTab('stripe')">Stripe</button>
+            <button onclick="switchPaymentTab('pix')">PIX</button>
+        </div>
+        <div id="payTabCard">
+            <input type="text" id="cardNumber" placeholder="4111 1111 1111 1111" maxlength="19" style="width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-primary);margin:8px 0;">
+            <div style="display:flex;gap:8px;"><input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5" style="flex:1;padding:8px;border-radius:12px;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-primary);"><input type="text" id="cardCvv" placeholder="CVV" maxlength="4" style="flex:1;padding:8px;border-radius:12px;border:1px solid var(--border-color);background:var(--input-bg);color:var(--text-primary);"></div>
+        </div>
+        <div id="payTabStripe" style="display:none;text-align:center;padding:12px 0;">
+            <i class="fab fa-stripe" style="font-size:40px;color:#6772e5;"></i>
+            <p style="margin:8px 0;">Checkout Stripe</p>
+            <button class="btn-sm primary" onclick="simulateStripeRedirect()">Ir para Stripe</button>
+            <div id="stripeStatus" style="margin-top:8px;font-size:13px;"></div>
+        </div>
+        <div id="payTabPix" style="display:none;text-align:center;">
+            <canvas id="pixCanvas" width="180" height="180" style="background:white;border-radius:16px;padding:4px;margin:8px auto;"></canvas>
+            <div class="pix-key" id="pixKeyDisplay">chave-pix</div>
+            <button class="btn-sm primary" onclick="copyPixKey()">Copiar</button>
+        </div>
+        <button class="btn-pay" id="confirmPayBtn">Confirmar</button>
+        <button onclick="closePaymentModal()" style="width:100%;margin-top:8px;background:transparent;border:none;color:var(--text-muted);cursor:pointer;">Cancelar</button>
+        <div id="payStatus" style="margin-top:8px;text-align:center;font-weight:600;"></div>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="container header-content">
+        <div class="logo"><i class="fas fa-globe-americas"></i> <span>ApexPro</span> <span style="font-weight:400;font-size:12px;-webkit-text-fill-color:var(--text-muted);">Global</span></div>
+        <div class="nav-links">
+            <a href="#" onclick="navigate('home')"><i class="fas fa-home"></i></a>
+            <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+            <button class="mic-toggle" id="micToggle" onclick="toggleVoice()"><i class="fas fa-microphone"></i></button>
+            <div id="authLinks"><a href="#" onclick="navigate('login')">Entrar</a><a href="#" onclick="navigate('register')" class="btn-primary">Cadastrar</a></div>
+            <div id="userMenu" style="display:none;" class="user-badge"><i class="fas fa-user-circle"></i><span id="userNameDisplay">Usuário</span><button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button></div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <!-- HOME -->
+        <div id="page-home" class="page active">
+            <div style="text-align:center;padding:6px 0 12px;">
+                <div class="trust-badge" style="justify-content:center;margin-bottom:6px;">
+                    <span><i class="fas fa-check-circle"></i> 60+ Profissões</span>
+                    <span><i class="fas fa-map-pin"></i> 10 Setores</span>
+                    <span><i class="fas fa-clock"></i> 24/7</span>
+                    <span><i class="fas fa-robot"></i> IA integrada</span>
+                </div>
+                <h1 style="font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:900;">Encontre o Profissional Certo. <span style="background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">24 Horas.</span></h1>
+                <div style="display:flex;max-width:520px;margin:8px auto;background:var(--bg-card);border-radius:60px;padding:4px;border:1px solid var(--border-color);">
+                    <input type="text" id="searchInput" placeholder="Buscar profissional..." style="flex:1;border:none;padding:10px 18px;font-size:14px;border-radius:60px;outline:none;background:transparent;color:var(--text-primary);" onkeyup="searchCategories(this.value)">
+                    <button onclick="searchCategories(document.getElementById('searchInput').value)" style="background:var(--primary);border:none;padding:8px 24px;border-radius:40px;color:white;font-weight:700;cursor:pointer;">Buscar</button>
+                </div>
+                <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+                    <span class="btn-sm primary" onclick="startVoiceSearch()"><i class="fas fa-microphone"></i> Voz</span>
+                    <span class="btn-sm primary" onclick="navigate('settings')"><i class="fas fa-cog"></i> Config.</span>
+                </div>
+                <div class="sector-tabs" id="sectorTabs"></div>
+            </div>
+            <div style="font-size:18px;font-weight:700;margin:12px 0 8px;"><i class="fas fa-th-large" style="color:var(--accent);"></i> Profissões</div>
+            <div class="categories-grid" id="categoriesGrid"></div>
+            <div style="font-size:18px;font-weight:700;margin:20px 0 8px;"><i class="fas fa-star" style="color:var(--accent);"></i> Profissionais Disponíveis</div>
+            <div class="pro-list" id="proListHome"></div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="page-login" class="page">
+            <div class="auth-form">
+                <h2><i class="fas fa-sign-in-alt" style="color:var(--accent);"></i> Acessar</h2>
+                <input type="email" id="loginEmail" placeholder="E-mail" value="cliente@email.com">
+                <input type="password" id="loginPassword" placeholder="Senha" value="123456">
+                <button class="btn-submit" onclick="loginUser()">Entrar</button>
+                <button class="btn-submit" style="background:#7c3aed;margin-top:6px;" onclick="loginBiometric()"><i class="fas fa-fingerprint"></i> Biometria</button>
+                <p style="text-align:center;margin-top:10px;font-size:12px;">Demo: cliente@email.com / pro@email.com / admin@admin.com</p>
+                <p style="text-align:center;font-size:13px;"><span class="toggle-link" onclick="navigate('register')">Criar conta</span></p>
+            </div>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="page-register" class="page">
+            <div class="auth-form">
+                <h2><i class="fas fa-user-plus" style="color:var(--accent);"></i> Cadastro</h2>
+                <input type="text" id="regName" placeholder="Nome">
+                <input type="email" id="regEmail" placeholder="E-mail">
+                <input type="password" id="regPassword" placeholder="Senha (mín 6)">
+                <select id="regRole"><option value="client">Cliente</option><option value="pro">Profissional</option></select>
+                <button class="btn-submit" onclick="registerUser()">Cadastrar</button>
+                <p style="text-align:center;margin-top:10px;"><span class="toggle-link" onclick="navigate('login')">Já tenho conta</span></p>
+            </div>
+        </div>
+
+        <!-- CLIENT DASHBOARD -->
+        <div id="page-dashboard-client" class="page">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;">
+                <h2><i class="fas fa-user" style="color:var(--accent);"></i> Meus Serviços</h2>
+                <div><button class="btn-sm primary" onclick="navigate('home')">+ Novo</button></div>
+            </div>
+            <div class="card-dash"><h4>Agendamentos</h4><div id="clientBookingsList"><p class="text-muted">Nenhum serviço.</p></div></div>
+            <div class="card-dash"><h4>Carteira</h4><p>Saldo: <strong id="clientWalletBalance">R$ 0</strong></p></div>
+            <div class="card-dash"><h4><i class="fas fa-heart" style="color:var(--heart);"></i> Favoritos</h4><div id="clientFavoritesList"><p class="text-muted">Nenhum favorito.</p></div></div>
+        </div>
+
+        <!-- PRO DASHBOARD -->
+        <div id="page-dashboard-pro" class="page">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;">
+                <h2><i class="fas fa-briefcase" style="color:var(--accent);"></i> Painel Pro</h2>
+                <span style="background:var(--toggle-bg);padding:3px 12px;border-radius:40px;font-size:12px;"><i class="fas fa-circle" style="color:var(--success);font-size:7px;"></i> Online</span>
+            </div>
+            <div class="flex-row">
+                <div class="card-dash flex-1"><h4>Solicitações</h4><div id="proPendingRequests"><p class="text-muted">Nenhuma.</p></div></div>
+                <div class="card-dash flex-1"><h4>Histórico</h4><div id="proHistoryList"><p class="text-muted">Nenhum.</p></div></div>
+            </div>
+            <div class="card-dash"><h4>Ganhos</h4><p><strong id="proWalletBalance">R$ 0</strong></p><button class="btn-sm accept" onclick="simulateReleaseEscrow()">Liberar Garantia</button></div>
+        </div>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="page-dashboard-admin" class="page">
+            <h2 style="margin-bottom:12px;"><i class="fas fa-chart-line" style="color:var(--accent);"></i> Admin - Métricas</h2>
+            <div class="flex-row">
+                <div class="card-dash flex-1"><h4>Faturamento</h4><h2 id="adminTotalRevenue" style="color:var(--primary);">R$ 0</h2></div>
+                <div class="card-dash flex-1"><h4>Comissões</h4><h2 id="adminPlatformFee" style="color:#7c3aed;">R$ 0</h2></div>
+            </div>
+            <div class="card-dash"><h4>Configurações Avançadas</h4>
+                <div class="settings-group"><label>Cashback (%)</label><input type="number" id="setCashback" step="0.5" min="0" max="10" value="2" onchange="saveAdvancedSettings()"></div>
+                <div class="settings-group"><label>Garantia (Escrow %)</label><input type="number" id="setEscrow" step="0.5" min="0" max="20" value="5" onchange="saveAdvancedSettings()"></div>
+                <hr style="margin:12px 0;">
+                <h4 style="font-size:14px;margin:8px 0;">Comissão por Profissão</h4>
+                <div id="commissionEditor"></div>
+                <button class="btn-sm primary" onclick="saveAllCommissions()" style="margin-top:8px;">Salvar Comissões</button>
+                <button class="btn-sm reject" onclick="resetApp()" style="margin-top:8px;margin-left:8px;">Resetar Dados</button>
+            </div>
+            <div class="card-dash"><h4>Transações</h4><div id="adminTransactionList"></div></div>
+            <div class="card-dash"><h4>Usuários</h4><div id="adminUserList"></div></div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div id="page-settings" class="page">
+            <h2>Configurações</h2>
+            <div class="card-dash">
+                <div class="settings-group"><label>Idioma</label><select id="langSelect" onchange="changeLang(this.value)"><option value="pt">Português</option><option value="en">English</option></select></div>
+                <div class="settings-group"><label>Moeda</label><select id="currencySelect" onchange="changeCurrency(this.value)"><option value="BRL">BRL</option><option value="USD">USD</option></select></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer><div class="container"><p>ApexPro Global — O império dos profissionais 24/7 com IA integrada</p></div></footer>
+
+<script>
+// ============================================================
+//  DADOS ESTÁTICOS (20 PROFISSIONAIS + CATEGORIAS + SETORES)
+// ============================================================
+const SECTORS = [
+    { id: 'construcao', name: 'Construção', icon: 'hard-hat' },
+    { id: 'tecnologia', name: 'Tecnologia', icon: 'laptop-code' },
+    { id: 'saude', name: 'Saúde & Bem-estar', icon: 'heartbeat' },
+    { id: 'educacao', name: 'Educação', icon: 'graduation-cap' },
+    { id: 'juridico', name: 'Jurídico & Finanças', icon: 'gavel' },
+    { id: 'eventos', name: 'Eventos & Criativos', icon: 'camera-retro' },
+    { id: 'automotivo', name: 'Automotivo', icon: 'car' },
+    { id: 'domestico', name: 'Doméstico & Limpeza', icon: 'home' },
+    { id: 'servicos', name: 'Serviços Gerais', icon: 'hands' },
+    { id: 'beauty', name: 'Beleza & Estética', icon: 'spa' }
+];
+
+const CATEGORIES = [
+    { id: 'pedreiro', name: 'Pedreiro', sector: 'construcao', icon: 'hard-hat', commission: 12 },
+    { id: 'encanador', name: 'Encanador', sector: 'construcao', icon: 'wrench', commission: 12 },
+    { id: 'eletricista', name: 'Eletricista', sector: 'construcao', icon: 'bolt', commission: 12 },
+    { id: 'pintor', name: 'Pintor', sector: 'construcao', icon: 'paint-roller', commission: 12 },
+    { id: 'marceneiro', name: 'Marceneiro', sector: 'construcao', icon: 'hammer', commission: 12 },
+    { id: 'arquiteto', name: 'Arquiteto', sector: 'construcao', icon: 'drafting-compass', commission: 10 },
+    { id: 'engenheiro', name: 'Engenheiro Civil', sector: 'construcao', icon: 'ruler-combined', commission: 10 },
+    { id: 'designer', name: 'Designer', sector: 'tecnologia', icon: 'pen-fancy', commission: 8 },
+    { id: 'programador', name: 'Programador', sector: 'tecnologia', icon: 'code', commission: 8 },
+    { id: 'marketing', name: 'Marketing Digital', sector: 'tecnologia', icon: 'chart-line', commission: 8 },
+    { id: 'ux', name: 'UX/UI Designer', sector: 'tecnologia', icon: 'pencil-ruler', commission: 8 },
+    { id: 'dados', name: 'Analista de Dados', sector: 'tecnologia', icon: 'database', commission: 8 },
+    { id: 'devops', name: 'DevOps', sector: 'tecnologia', icon: 'cloud-upload-alt', commission: 8 },
+    { id: 'suporte', name: 'Suporte TI', sector: 'tecnologia', icon: 'headset', commission: 8 },
+    { id: 'psicologo', name: 'Psicólogo', sector: 'saude', icon: 'brain', commission: 15 },
+    { id: 'enfermeiro', name: 'Enfermeiro', sector: 'saude', icon: 'heartbeat', commission: 15 },
+    { id: 'fisioterapeuta', name: 'Fisioterapeuta', sector: 'saude', icon: 'user-md', commission: 15 },
+    { id: 'medico', name: 'Médico', sector: 'saude', icon: 'stethoscope', commission: 15 },
+    { id: 'dentista', name: 'Dentista', sector: 'saude', icon: 'tooth', commission: 15 },
+    { id: 'nutricionista', name: 'Nutricionista', sector: 'saude', icon: 'apple-alt', commission: 15 },
+    { id: 'professor', name: 'Professor Particular', sector: 'educacao', icon: 'chalkboard-teacher', commission: 10 },
+    { id: 'reforco', name: 'Reforço Escolar', sector: 'educacao', icon: 'book-open', commission: 10 },
+    { id: 'musica', name: 'Professor de Música', sector: 'educacao', icon: 'music', commission: 10 },
+    { id: 'treinador', name: 'Treinador', sector: 'educacao', icon: 'dumbbell', commission: 10 },
+    { id: 'advogado', name: 'Advogado', sector: 'juridico', icon: 'gavel', commission: 18 },
+    { id: 'contador', name: 'Contador', sector: 'juridico', icon: 'calculator', commission: 10 },
+    { id: 'consultor', name: 'Consultor Jurídico', sector: 'juridico', icon: 'balance-scale', commission: 18 },
+    { id: 'fotografo', name: 'Fotógrafo', sector: 'eventos', icon: 'camera', commission: 14 },
+    { id: 'videomaker', name: 'Videomaker', sector: 'eventos', icon: 'video', commission: 14 },
+    { id: 'dj', name: 'DJ', sector: 'eventos', icon: 'music', commission: 14 },
+    { id: 'organizador', name: 'Organizador de Eventos', sector: 'eventos', icon: 'calendar-check', commission: 14 },
+    { id: 'mecanico', name: 'Mecânico', sector: 'automotivo', icon: 'tools', commission: 12 },
+    { id: 'lava-rapido', name: 'Lava-rápido', sector: 'automotivo', icon: 'car-wash', commission: 10 },
+    { id: 'limpeza', name: 'Limpeza', sector: 'domestico', icon: 'broom', commission: 10 },
+    { id: 'baba', name: 'Babá', sector: 'domestico', icon: 'baby', commission: 10 },
+    { id: 'jardineiro', name: 'Jardineiro', sector: 'domestico', icon: 'seedling', commission: 10 },
+    { id: 'cozinheiro', name: 'Cozinheiro', sector: 'domestico', icon: 'utensils', commission: 10 },
+    { id: 'entregador', name: 'Entregador', sector: 'servicos', icon: 'truck', commission: 10 },
+    { id: 'motorista', name: 'Motorista', sector: 'servicos', icon: 'car', commission: 10 },
+    { id: 'personal', name: 'Personal Trainer', sector: 'servicos', icon: 'dumbbell', commission: 15 },
+    { id: 'dog-walker', name: 'Dog Walker', sector: 'servicos', icon: 'dog', commission: 10 },
+    { id: 'seguranca', name: 'Segurança', sector: 'servicos', icon: 'shield-alt', commission: 12 },
+    { id: 'cabeleireiro', name: 'Cabeleireiro', sector: 'beauty', icon: 'cut', commission: 10 },
+    { id: 'maquiador', name: 'Maquiador', sector: 'beauty', icon: 'paint-brush', commission: 10 },
+    { id: 'manicure', name: 'Manicure', sector: 'beauty', icon: 'hand-sparkles', commission: 10 },
+    { id: 'esteticista', name: 'Esteticista', sector: 'beauty', icon: 'spa', commission: 10 }
+];
+
+const PROFISSIONAIS = [
+    { id: 'p1', name: 'João Pedreiro', category: 'pedreiro', rating: 4.9, price: 120, available: true, plan: 'free' },
+    { id: 'p2', name: 'Maria Eletricista', category: 'eletricista', rating: 4.8, price: 95, available: true, plan: 'free' },
+    { id: 'p3', name: 'Carlos Encanador', category: 'encanador', rating: 4.7, price: 110, available: true, plan: 'free' },
+    { id: 'p4', name: 'Ana Pintora', category: 'pintor', rating: 4.6, price: 100, available: true, plan: 'free' },
+    { id: 'p5', name: 'Fernando Marceneiro', category: 'marceneiro', rating: 4.9, price: 130, available: true, plan: 'free' },
+    { id: 'p6', name: 'Mariana Arquiteta', category: 'arquiteto', rating: 4.5, price: 180, available: true, plan: 'free' },
+    { id: 'p7', name: 'Rafael Engenheiro', category: 'engenheiro', rating: 4.8, price: 200, available: true, plan: 'free' },
+    { id: 'p8', name: 'Paula Designer', category: 'designer', rating: 4.9, price: 150, available: true, plan: 'pro' },
+    { id: 'p9', name: 'Lucas Programador', category: 'programador', rating: 4.7, price: 160, available: true, plan: 'free' },
+    { id: 'p10', name: 'Beatriz Marketing', category: 'marketing', rating: 4.6, price: 140, available: true, plan: 'free' },
+    { id: 'p11', name: 'Pedro UX', category: 'ux', rating: 4.8, price: 145, available: true, plan: 'free' },
+    { id: 'p12', name: 'Carla Dados', category: 'dados', rating: 4.5, price: 170, available: true, plan: 'free' },
+    { id: 'p13', name: 'André DevOps', category: 'devops', rating: 4.9, price: 190, available: true, plan: 'enterprise' },
+    { id: 'p14', name: 'Jéssica Suporte', category: 'suporte', rating: 4.4, price: 120, available: true, plan: 'free' },
+    { id: 'p15', name: 'Ricardo Psicólogo', category: 'psicologo', rating: 4.9, price: 220, available: true, plan: 'free' },
+    { id: 'p16', name: 'Fernanda Enfermeira', category: 'enfermeiro', rating: 4.7, price: 130, available: true, plan: 'free' },
+    { id: 'p17', name: 'Gustavo Fisioterapeuta', category: 'fisioterapeuta', rating: 4.6, price: 150, available: true, plan: 'free' },
+    { id: 'p18', name: 'Patrícia Médica', category: 'medico', rating: 4.8, price: 300, available: true, plan: 'free' },
+    { id: 'p19', name: 'Roberto Dentista', category: 'dentista', rating: 4.9, price: 250, available: true, plan: 'free' },
+    { id: 'p20', name: 'Camila Nutricionista', category: 'nutricionista', rating: 4.5, price: 180, available: true, plan: 'free' }
+];
+
+// ============================================================
+//  BANCO DE DADOS (LOCAL STORAGE)
+// ============================================================
+const DB_KEY = 'apexpro_db';
+
+function getDefaultDB() {
+    return {
+        users: [
+            { id: 'u1', name: 'Cliente Teste', email: 'cliente@email.com', password: '123456', role: 'client', wallet: 1000, cashback: 0, referral: 'APEX-A1B2', favorites: [] },
+            { id: 'u2', name: 'Admin Global', email: 'admin@admin.com', password: '123456', role: 'admin', wallet: 0, favorites: [] }
+        ],
+        bookings: [],
+        categories: JSON.parse(JSON.stringify(CATEGORIES)),
+        sectors: JSON.parse(JSON.stringify(SECTORS)),
+        professionals: JSON.parse(JSON.stringify(PROFISSIONAIS)),
+        nextId: 1000,
+        settings: {
+            lang: 'pt', currency: 'BRL', notifications: true,
+            cashbackPercent: 2, escrowPercent: 5,
+            nightStart: 22, nightEnd: 6, maxDistance: 50,
+            payoutAccount: { provider: 'stripe', id: '', name: '' }
+        },
+        commissionTransfers: []
+    };
+}
+
+let db = null;
+let currentUser = null;
+let currentTab = 'card';
+let currentSectorFilter = 'all';
+
+// ============================================================
+//  LOAD / SAVE DB
+// ============================================================
+function loadDB() {
+    try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+            db = JSON.parse(raw);
+            if (!db.professionals || db.professionals.length === 0) {
+                db.professionals = JSON.parse(JSON.stringify(PROFISSIONAIS));
+            }
+            if (!db.categories || db.categories.length === 0) db.categories = CATEGORIES;
+            if (!db.sectors || db.sectors.length === 0) db.sectors = SECTORS;
+            if (!db.users || db.users.length === 0) {
+                db.users = [
+                    { id: 'u1', name: 'Cliente Teste', email: 'cliente@email.com', password: '123456', role: 'client', wallet: 1000, cashback: 0, referral: 'APEX-A1B2', favorites: [] },
+                    { id: 'u2', name: 'Admin Global', email: 'admin@admin.com', password: '123456', role: 'admin', wallet: 0, favorites: [] }
+                ];
+            }
+            if (!db.settings) db.settings = getDefaultDB().settings;
+            if (!db.bookings) db.bookings = [];
+            if (!db.nextId) db.nextId = 1000;
+            db.users.forEach(u => { if (!u.favorites) u.favorites = []; if (u.wallet === undefined) u.wallet = 0; });
+        } else {
+            db = getDefaultDB();
+        }
+    } catch (e) {
+        db = getDefaultDB();
+    }
+    saveDB();
+    console.log('✅ Banco de dados carregado. Profissionais:', db.professionals.length);
+}
+
+function saveDB() {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+// ============================================================
+//  UTILITÁRIOS
+// ============================================================
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+function formatCurrency(value) {
+    const curr = db.settings?.currency || 'BRL';
+    if (curr === 'USD') return `$${value.toFixed(2)}`;
+    return `R$ ${value.toFixed(2)}`;
+}
+function getCategoryObj(id) { return db.categories.find(c => c.id === id); }
+function getProfessionalObj(id) { return db.professionals.find(p => p.id === id); }
+function showToast(msg, type = 'info') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show ' + type;
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ============================================================
+//  NAVEGAÇÃO
+// ============================================================
+function navigate(page) {
+    document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(`page-${page}`);
+    if (target) target.classList.add('active');
+    else document.getElementById('page-home').classList.add('active');
+
+    const authLinks = document.getElementById('authLinks');
+    const userMenu = document.getElementById('userMenu');
+    const uname = document.getElementById('userNameDisplay');
+    if (currentUser) {
+        authLinks.style.display = 'none';
+        userMenu.style.display = 'flex';
+        uname.textContent = currentUser.name;
+    } else {
+        authLinks.style.display = 'flex';
+        userMenu.style.display = 'none';
+    }
+    if (page === 'home') renderHome();
+    else if (page === 'dashboard-client') renderClientDashboard();
+    else if (page === 'dashboard-pro') renderProDashboard();
+    else if (page === 'dashboard-admin') renderAdminDashboard();
+    window.scrollTo(0,0);
+}
+
+// ============================================================
+//  TEMA E VOZ
+// ============================================================
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    localStorage.setItem('theme', html.getAttribute('data-theme'));
+}
+document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+
+let recognition = null, isListening = false;
+function initVoice() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = 'pt-BR';
+    recognition.continuous = false;
+    recognition.onresult = function(e) {
+        const text = e.results[0][0].transcript.toLowerCase().trim();
+        showToast(`Você disse: "${text}"`, 'info');
+        processVoiceCommand(text);
+        document.getElementById('micToggle').classList.remove('listening');
+        isListening = false;
+    };
+    recognition.onerror = function() { document.getElementById('micToggle').classList.remove('listening'); isListening = false; };
+}
+function toggleVoice() {
+    if (!recognition) initVoice();
+    if (!recognition) return;
+    if (isListening) { recognition.stop(); document.getElementById('micToggle').classList.remove('listening'); isListening = false; return; }
+    try { recognition.start(); document.getElementById('micToggle').classList.add('listening'); isListening = true; showToast('Ouvindo...', 'info'); } catch(e) {}
+}
+function startVoiceSearch() { toggleVoice(); }
+function processVoiceCommand(text) {
+    if (text.includes('buscar')) {
+        const term = text.replace(/buscar|procure|por|um|uma/g,'').trim();
+        if (term) { document.getElementById('searchInput').value = term; searchCategories(term); showToast(`Buscando ${term}...`,'success'); }
+    } else if (text.includes('contratar')) {
+        const btn = document.querySelector('.btn-book');
+        if (btn) btn.click();
+    } else if (text.includes('serviços')) {
+        if (currentUser) navigate('dashboard-client'); else navigate('login');
+    } else if (text.includes('painel')) {
+        if (currentUser) { if (currentUser.role==='admin') navigate('dashboard-admin'); else navigate('dashboard-pro'); } else navigate('login');
+    } else if (text.includes('escuro')) { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('theme','dark'); showToast('Modo escuro','success');
+    } else if (text.includes('claro')) { document.documentElement.setAttribute('data-theme','light'); localStorage.setItem('theme','light'); showToast('Modo claro','success'); }
+    else { showToast('Comando não reconhecido.','error'); }
+}
+
+// ============================================================
+//  CHAT COM IA
+// ============================================================
+function toggleChat() {
+    document.getElementById('chatWindow').classList.toggle('open');
+}
+function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    const container = document.getElementById('chatMessages');
+    container.innerHTML += `<div class="msg me">${msg}</div>`;
+    input.value = '';
+    container.scrollTop = container.scrollHeight;
+    setTimeout(() => {
+        const responses = [
+            "Ótima pergunta! Temos profissionais de todas as áreas. Qual você precisa?",
+            "Posso ajudar com isso! Nossos preços variam de acordo com a profissão.",
+            "Que legal! Você pode filtrar por setor na página inicial ou usar a busca.",
+            "Nossos profissionais são avaliados pela comunidade. Confira as notas!",
+            "Sim, temos suporte 24/7 via chat e também por voz (microfone).",
+            "O pagamento é seguro via Stripe, com opções de cartão, PIX e boleto.",
+            "Você pode favoritar os profissionais e acessá-los rapidamente no dashboard.",
+            "Temos cashback de 2% em todos os serviços contratados!",
+            "Os profissionais têm portfólio e avaliações. Vale a pena conferir!",
+            "Se precisar de ajuda, estou aqui para responder suas perguntas."
+        ];
+        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+        container.innerHTML += `<div class="msg ai">${randomResponse}</div>`;
+        container.scrollTop = container.scrollHeight;
+    }, 500);
+}
+
+// ============================================================
+//  AUTH
+// ============================================================
+function loginUser() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value.trim();
+    const user = db.users.find(u => u.email === email && u.password === pass);
+    if (!user) { showToast('Credenciais inválidas.', 'error'); return; }
+    currentUser = user;
+    showToast(`Bem-vindo, ${user.name}!`, 'success');
+    if (user.role === 'admin') navigate('dashboard-admin');
+    else if (user.role === 'client') navigate('dashboard-client');
+    else navigate('dashboard-pro');
+}
+function loginBiometric() {
+    showToast('Simulando biometria...', 'info');
+    setTimeout(() => {
+        const demo = db.users.find(u => u.email === 'cliente@email.com');
+        if (demo) { currentUser = demo; showToast('Biometria aprovada!','success'); navigate('dashboard-client'); }
+        else showToast('Falha.','error');
+    }, 1200);
+}
+function registerUser() {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pass = document.getElementById('regPassword').value.trim();
+    const role = document.getElementById('regRole').value;
+    if (!name || !email || pass.length < 6) { showToast('Preencha todos os campos.', 'error'); return; }
+    if (db.users.find(u => u.email === email)) { showToast('E-mail já existe.', 'error'); return; }
+    const newUser = { id: 'u' + Date.now(), name, email, password: pass, role, wallet: 0, cashback: 0, favorites: [] };
+    if (role === 'pro') {
+        const cat = prompt('Qual sua profissão? (ex: pedreiro, designer)');
+        if (!cat) { showToast('Profissão obrigatória.', 'error'); return; }
+        const found = db.categories.find(c => c.name.toLowerCase() === cat.toLowerCase() || c.id === cat.toLowerCase());
+        newUser.category = found ? found.id : cat.toLowerCase();
+        newUser.rating = (4 + Math.random() * 0.9).toFixed(1);
+        newUser.price = Math.floor(50 + Math.random() * 250);
+        newUser.available = true;
+        newUser.plan = 'free';
+        newUser.portfolio = [];
+        db.professionals.push({
+            id: 'p' + Date.now(),
+            name: name,
+            category: newUser.category,
+            rating: parseFloat(newUser.rating),
+            price: newUser.price,
+            available: true,
+            plan: 'free'
+        });
+    } else { newUser.referral = 'APEX-' + Math.random().toString(36).substring(2,6).toUpperCase(); }
+    db.users.push(newUser);
+    saveDB();
+    showToast('Cadastrado! Faça login.', 'success');
+    navigate('login');
+}
+function logout() { currentUser = null; showToast('Desconectado.','success'); navigate('home'); }
+
+// ============================================================
+//  RENDER HOME
+// ============================================================
+function renderHome() {
+    console.log('🔄 Renderizando Home...');
+    const tabsContainer = document.getElementById('sectorTabs');
+    let tabsHtml = `<button class="sector-tab ${currentSectorFilter === 'all' ? 'active' : ''}" onclick="filterSector('all')">Todos</button>`;
+    db.sectors.forEach(s => {
+        tabsHtml += `<button class="sector-tab ${currentSectorFilter === s.id ? 'active' : ''}" onclick="filterSector('${s.id}')"><i class="fas fa-${s.icon}"></i> ${s.name}</button>`;
+    });
+    tabsContainer.innerHTML = tabsHtml;
+
+    let filteredCats = db.categories;
+    if (currentSectorFilter !== 'all') {
+        filteredCats = filteredCats.filter(c => c.sector === currentSectorFilter);
+    }
+    const grid = document.getElementById('categoriesGrid');
+    grid.innerHTML = filteredCats.map(cat => `
+        <div class="cat-card" onclick="filterByCategory('${cat.id}')">
+            <i class="fas fa-${cat.icon || 'tag'}"></i>
+            <span>${capitalize(cat.name)}</span>
+        </div>
+    `).join('');
+
+    let pros = db.professionals.filter(p => p.available !== false);
+    if (currentSectorFilter !== 'all') {
+        const catIds = db.categories.filter(c => c.sector === currentSectorFilter).map(c => c.id);
+        pros = pros.filter(p => catIds.includes(p.category));
+    }
+    const list = document.getElementById('proListHome');
+    if (pros.length === 0) {
+        list.innerHTML = '<p class="text-muted">Nenhum profissional disponível nesta categoria. Cadastre-se!</p>';
+        return;
+    }
+    list.innerHTML = pros.map(p => {
+        const init = p.name.charAt(0).toUpperCase();
+        const catObj = getCategoryObj(p.category);
+        const catName = catObj ? catObj.name : p.category;
+        const isFav = currentUser && currentUser.favorites && currentUser.favorites.includes(p.id);
+        return `
+        <div class="pro-card">
+            <span class="badge">${p.plan === 'enterprise' ? '⭐ Premium' : 'Disponível'}</span>
+            <div class="avatar">${init}</div>
+            <div class="name">
+                ${p.name}
+                <button class="fav-btn ${isFav ? 'fav' : ''}" onclick="toggleFavorite('${p.id}')"><i class="fas fa-heart"></i></button>
+            </div>
+            <div class="cat"><i class="fas fa-briefcase"></i> ${capitalize(catName)}</div>
+            <div class="rating"><i class="fas fa-star"></i> ${p.rating || 4.5} (${Math.floor(10+Math.random()*90)})</div>
+            <div class="price">${formatCurrency(p.price)} / hora</div>
+            <button class="btn-book" onclick="openBooking('${p.id}')">Contratar</button>
+        </div>
+    `}).join('');
+    console.log('✅ Home renderizada com', pros.length, 'profissionais.');
+}
+
+function filterSector(sectorId) {
+    currentSectorFilter = sectorId;
+    renderHome();
+}
+function filterByCategory(catId) {
+    const cat = getCategoryObj(catId);
+    if (cat) currentSectorFilter = cat.sector;
+    document.getElementById('searchInput').value = '';
+    renderHome();
+}
+function searchCategories(q) {
+    const query = q.toLowerCase().trim();
+    if (!query) { renderHome(); return; }
+    const filtered = db.categories.filter(c => c.name.toLowerCase().includes(query) || c.id.includes(query));
+    document.getElementById('categoriesGrid').innerHTML = filtered.map(cat => `
+        <div class="cat-card" onclick="filterByCategory('${cat.id}')">
+            <i class="fas fa-${cat.icon || 'tag'}"></i>
+            <span>${capitalize(cat.name)}</span>
+        </div>
+    `).join('');
+    const pros = db.professionals.filter(p => p.available !== false && (p.category.includes(query) || p.name.toLowerCase().includes(query)));
+    const list = document.getElementById('proListHome');
+    if (!pros.length) { list.innerHTML = '<p class="text-muted">Nenhum profissional encontrado.</p>'; return; }
+    list.innerHTML = pros.map(p => {
+        const catObj = getCategoryObj(p.category);
+        const catName = catObj ? catObj.name : p.category;
+        const isFav = currentUser && currentUser.favorites && currentUser.favorites.includes(p.id);
+        return `
+        <div class="pro-card">
+            <span class="badge">Disponível</span>
+            <div class="avatar">${p.name.charAt(0)}</div>
+            <div class="name">${p.name} <button class="fav-btn ${isFav ? 'fav' : ''}" onclick="toggleFavorite('${p.id}')"><i class="fas fa-heart"></i></button></div>
+            <div class="cat">${capitalize(catName)}</div>
+            <div class="rating"><i class="fas fa-star"></i> ${p.rating}</div>
+            <div class="price">${formatCurrency(p.price)}</div>
+            <button class="btn-book" onclick="openBooking('${p.id}')">Contratar</button>
+        </div>
+    `}).join('');
+}
+
+// ============================================================
+//  FAVORITOS
+// ============================================================
+function toggleFavorite(proId) {
+    if (!currentUser) { showToast('Faça login para favoritar.', 'error'); navigate('login'); return; }
+    const user = db.users.find(u => u.id === currentUser.id);
+    if (!user) return;
+    if (!user.favorites) user.favorites = [];
+    const idx = user.favorites.indexOf(proId);
+    if (idx > -1) {
+        user.favorites.splice(idx, 1);
+        showToast('Removido dos favoritos.', 'info');
+    } else {
+        user.favorites.push(proId);
+        showToast('Adicionado aos favoritos!', 'success');
+    }
+    if (currentUser.id === user.id) currentUser.favorites = user.favorites;
+    saveDB();
+    renderHome();
+    if (currentUser && currentUser.role === 'client') renderClientDashboard();
+}
+
+// ============================================================
+//  BOOKING / PAYMENT (COM BACKEND REAL)
+// ============================================================
+function openBooking(proId) {
+    if (!currentUser) { showToast('Faça login primeiro.','error'); navigate('login'); return; }
+    if (currentUser.role !== 'client') { showToast('Apenas clientes.','error'); return; }
+    const pro = db.professionals.find(p => p.id === proId);
+    if (!pro) { showToast('Profissional não encontrado.', 'error'); return; }
+    const catObj = getCategoryObj(pro.category);
+    const base = pro.price || 100;
+    const total = base;
+    const commission = catObj ? catObj.commission : 10;
+
+    document.getElementById('payProName').textContent = pro.name;
+    document.getElementById('payCat').textContent = catObj ? capitalize(catObj.name) : capitalize(pro.category);
+    document.getElementById('payTotal').textContent = formatCurrency(total);
+    document.getElementById('payCommissionDisplay').textContent = `${commission}%`;
+
+    const modal = document.getElementById('paymentModal');
+    modal.dataset.proId = proId;
+    modal.dataset.total = total;
+    modal.dataset.commission = commission;
+    switchPaymentTab('card');
+    document.getElementById('payStatus').textContent = '';
+    document.getElementById('confirmPayBtn').disabled = false;
+    modal.classList.add('open');
+}
+function closePaymentModal() { document.getElementById('paymentModal').classList.remove('open'); }
+function switchPaymentTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.payment-tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.payment-tabs button[onclick*="${tab}"]`).classList.add('active');
+    document.getElementById('payTabCard').style.display = tab === 'card' ? 'block' : 'none';
+    document.getElementById('payTabStripe').style.display = tab === 'stripe' ? 'block' : 'none';
+    document.getElementById('payTabPix').style.display = tab === 'pix' ? 'block' : 'none';
+}
+function generatePix() {
+    const canvas = document.getElementById('pixCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white'; ctx.fillRect(0,0,180,180);
+    for (let i=0;i<300;i++) { ctx.fillStyle = Math.random()>0.5?'#0f172a':'white'; ctx.fillRect(Math.floor(Math.random()*170),Math.floor(Math.random()*170),6,6); }
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(60,60,60,60); ctx.fillStyle='white'; ctx.fillRect(75,75,30,30);
+    document.getElementById('pixKeyDisplay').textContent = 'apex-pix-' + Math.random().toString(36).substring(2,8);
+}
+function copyPixKey() {
+    const key = document.getElementById('pixKeyDisplay').textContent;
+    navigator.clipboard.writeText(key).then(() => showToast('Chave PIX copiada!','success'));
+}
+document.getElementById('cardNumber')?.addEventListener('input', function(e) {
+    let val = e.target.value.replace(/\D/g,''); val = val.replace(/(\d{4})/g,'$1 ').trim(); e.target.value = val;
+});
+document.getElementById('cardExpiry')?.addEventListener('input', function(e) {
+    let val = e.target.value.replace(/\D/g,''); if(val.length>=2) val=val.substring(0,2)+'/'+val.substring(2,4); e.target.value=val;
+});
+
+// ============================================================
+//  🔹 FUNÇÃO STRIPE - INTEGRAÇÃO REAL (EDITAR AQUI!)
+// ============================================================
+async function simulateStripeRedirect() {
+    const modal = document.getElementById('paymentModal');
+    const proId = modal.dataset.proId;
+    const amount = parseFloat(modal.dataset.total);
+    const commission = parseFloat(modal.dataset.commission) || 10;
+    const pro = db.professionals.find(p => p.id === proId);
+    const client = currentUser;
+
+    if (!pro || !client) {
+        showToast('Erro: dados do serviço não encontrados.', 'error');
+        return;
+    }
+
+    document.getElementById('stripeStatus').innerHTML = '⏳ Criando sessão de pagamento...';
+
+    try {
+        // 🔹 1. SUBSTITUA PELA URL DO SEU BACKEND (EXEMPLO: https://apexpro-backend.onrender.com)
+        const backendUrl = 'https://seu-backend.onrender.com';
+        // 🔹 2. SUBSTITUA PELO ID DA SUA CONTA STRIPE (EXEMPLO: acct_1TrqyBLEg3oMKSu0)
+        const platformAccountId = 'acct_1TrqyBLEg3oMKSu0';
+
+        const response = await fetch(`${backendUrl}/api/create-checkout-session`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                proId: pro.id,
+                proName: pro.name,
+                category: pro.category,
+                amount: amount,
+                commission: commission,
+                clientEmail: client.email,
+                clientName: client.name,
+                platformAccountId: platformAccountId,
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.url) {
+            window.location.href = data.url;
+        } else {
+            showToast('Erro: ' + (data.error || 'Falha ao criar sessão.'), 'error');
+            document.getElementById('stripeStatus').innerHTML = '❌ ' + (data.error || 'Erro desconhecido');
+        }
+    } catch (error) {
+        showToast('Erro de conexão com o servidor. Verifique se o backend está rodando.', 'error');
+        document.getElementById('stripeStatus').innerHTML = '❌ Erro de conexão';
+        console.error(error);
+    }
+}
+
+// ============================================================
+//  DASHBOARDS
+// ============================================================
+function renderClientDashboard() {
+    if (!currentUser) return;
+    const bookings = db.bookings.filter(b => b.clientId === currentUser.id);
+    const container = document.getElementById('clientBookingsList');
+    if (!bookings.length) { container.innerHTML = '<p class="text-muted">Nenhum serviço.</p>'; }
+    else {
+        container.innerHTML = bookings.map(b => `
+            <div style="border-bottom:1px solid var(--border-color);padding:8px 0;display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;">
+                <div><strong>${b.proName}</strong> - ${capitalize(getCategoryObj(b.category)?.name || b.category)} <span class="text-muted">${formatCurrency(b.amount)}</span></div>
+                <div>
+                    <span class="status-badge ${b.status}">${b.status}</span>
+                    ${b.status === 'confirmed' ? `<button class="btn-sm finish" onclick="completeService('${b.id}')">Concluir</button>` : ''}
+                    ${b.status === 'pending' ? `<button class="btn-sm reject" onclick="cancelBooking('${b.id}')">Cancelar</button>` : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+    const client = db.users.find(u => u.id === currentUser.id);
+    document.getElementById('clientWalletBalance').textContent = formatCurrency(client?.wallet || 0);
+    const favContainer = document.getElementById('clientFavoritesList');
+    if (!client?.favorites || client.favorites.length === 0) { favContainer.innerHTML = '<p class="text-muted">Nenhum favorito.</p>'; }
+    else {
+        const favPros = db.professionals.filter(p => client.favorites.includes(p.id));
+        favContainer.innerHTML = favPros.map(p => `<span style="display:inline-block;background:var(--toggle-bg);padding:4px 12px;border-radius:40px;margin:4px;font-size:12px;">${p.name} <i class="fas fa-heart" style="color:var(--heart);"></i></span>`).join('');
+    }
+}
+function completeService(id) {
+    const b = db.bookings.find(x => x.id === id);
+    if (!b) return;
+    b.status = 'completed';
+    const pro = db.professionals.find(p => p.id === b.proId);
+    if (pro) pro.wallet = (pro.wallet || 0) + b.proAmount;
+    saveDB();
+    showToast('Concluído!', 'success');
+    renderClientDashboard();
+}
+function cancelBooking(id) {
+    if (!confirm('Cancelar?')) return;
+    const b = db.bookings.find(x => x.id === id);
+    if (!b) return;
+    b.status = 'cancelled';
+    const client = db.users.find(u => u.id === b.clientId);
+    if (client) client.wallet = (client.wallet || 0) + b.amount;
+    saveDB();
+    showToast('Cancelado.', 'success');
+    renderClientDashboard();
+}
+function renderProDashboard() {
+    if (!currentUser) return;
+    const proName = currentUser.name;
+    const pending = db.bookings.filter(b => b.proName === proName && b.status === 'pending');
+    const history = db.bookings.filter(b => b.proName === proName && b.status !== 'pending');
+    document.getElementById('proPendingRequests').innerHTML = pending.length ? pending.map(b => `
+        <div style="border-bottom:1px solid var(--border-color);padding:6px 0;display:flex;justify-content:space-between;font-size:13px;">
+            <span>Cliente: ${b.clientId} - ${formatCurrency(b.amount)}</span>
+            <div><button class="btn-sm accept" onclick="acceptBooking('${b.id}')">Aceitar</button> <button class="btn-sm reject" onclick="rejectBooking('${b.id}')">Recusar</button></div>
+        </div>
+    `).join('') : '<p class="text-muted">Nenhuma pendente.</p>';
+    document.getElementById('proHistoryList').innerHTML = history.length ? history.map(b => `
+        <div style="border-bottom:1px solid var(--border-color);padding:5px 0;display:flex;justify-content:space-between;font-size:13px;">
+            <span>${capitalize(getCategoryObj(b.category)?.name || b.category)} - ${formatCurrency(b.amount)}</span>
+            <span class="status-badge ${b.status}">${b.status}</span>
+        </div>
+    `).join('') : '<p class="text-muted">Nenhum histórico.</p>';
+    const pro = db.professionals.find(p => p.name === currentUser.name);
+    document.getElementById('proWalletBalance').textContent = formatCurrency(pro?.wallet || 0);
+}
+function acceptBooking(id) { const b = db.bookings.find(x=>x.id===id); if(!b)return; b.status='confirmed'; saveDB(); showToast('Aceito!','success'); renderProDashboard(); }
+function rejectBooking(id) {
+    const b = db.bookings.find(x=>x.id===id);
+    if(!b)return; b.status='cancelled';
+    const client = db.users.find(u=>u.id===b.clientId);
+    if(client) client.wallet = (client.wallet||0) + b.amount;
+    saveDB(); showToast('Recusado.','success'); renderProDashboard();
+}
+function simulateReleaseEscrow() {
+    const pro = currentUser;
+    if(!pro) return;
+    const completed = db.bookings.filter(b => b.proName === pro.name && b.status === 'completed');
+    if(!completed.length) { showToast('Nenhum em garantia.','error'); return; }
+    let total=0;
+    completed.forEach(b => { const p = db.professionals.find(p => p.name === pro.name); if(p) { p.wallet = (p.wallet||0) + b.proAmount; total += b.proAmount; } });
+    saveDB(); showToast(`Garantia liberada: +${formatCurrency(total)}`,'success'); renderProDashboard();
+}
+function renderAdminDashboard() {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const totalRevenue = db.bookings.reduce((acc,b) => acc + b.amount, 0);
+    const platformFee = db.bookings.reduce((acc,b) => acc + b.platformFee, 0);
+    document.getElementById('adminTotalRevenue').textContent = formatCurrency(totalRevenue);
+    document.getElementById('adminPlatformFee').textContent = formatCurrency(platformFee);
+    document.getElementById('setCashback').value = db.settings.cashbackPercent;
+    document.getElementById('setEscrow').value = db.settings.escrowPercent;
+    const editor = document.getElementById('commissionEditor');
+    editor.innerHTML = db.categories.map(cat => `
+        <div class="commission-edit">
+            <span>${capitalize(cat.name)}</span>
+            <input type="number" id="comm_${cat.id}" value="${cat.commission}" min="0" max="30" step="0.5">
+            <span style="font-size:11px;color:var(--text-muted);">%</span>
+        </div>
+    `).join('');
+    const transactions = db.bookings.slice(-8).reverse();
+    document.getElementById('adminTransactionList').innerHTML = transactions.length ? transactions.map(b => `
+        <div style="border-bottom:1px solid var(--border-color);padding:5px 0;display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;">
+            <span>${b.proName} - ${capitalize(getCategoryObj(b.category)?.name || b.category)}</span>
+            <span>${formatCurrency(b.amount)} (${b.method||'CARD'})</span>
+            <span class="status-badge ${b.status}">${b.status}</span>
+        </div>
+    `).join('') : '<p class="text-muted">Nenhuma transação.</p>';
+    document.getElementById('adminUserList').innerHTML = db.users.map(u => `
+        <span style="display:inline-block;background:var(--toggle-bg);padding:3px 12px;border-radius:40px;margin:3px;font-size:11px;">${u.name} (${u.role})</span>
+    `).join('');
+}
+function saveAdvancedSettings() {
+    db.settings.cashbackPercent = parseFloat(document.getElementById('setCashback').value) || 2;
+    db.settings.escrowPercent = parseFloat(document.getElementById('setEscrow').value) || 5;
+    saveDB();
+    showToast('Configurações salvas!', 'success');
+}
+function saveAllCommissions() {
+    db.categories.forEach(cat => {
+        const input = document.getElementById(`comm_${cat.id}`);
+        if (input) cat.commission = parseFloat(input.value) || 10;
+    });
+    saveDB();
+    showToast('Comissões atualizadas!', 'success');
+    renderAdminDashboard();
+}
+function changeLang(lang) { db.settings.lang = lang; saveDB(); showToast(`Idioma: ${lang.toUpperCase()}`,'success'); }
+function changeCurrency(curr) { db.settings.currency = curr; saveDB(); showToast(`Moeda: ${curr}`,'success'); }
+function resetApp() {
+    if (confirm('Apagar todos os dados e recriar com os profissionais padrão?')) {
+        localStorage.removeItem(DB_KEY);
+        location.reload();
+    }
+}
+
+// ============================================================
+//  SERVICE WORKER (OFFLINE)
+// ============================================================
+if ('serviceWorker' in navigator) {
+    const swCode = `self.addEventListener('install',e=>e.waitUntil(caches.open('apex-cache-v10').then(c=>c.addAll(['/','/index.html','https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css','https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap'])))); self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+    const blob = new Blob([swCode], { type:'application/javascript' });
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+// ============================================================
+//  INICIALIZAÇÃO PRINCIPAL
+// ============================================================
+loadDB();
+
+setTimeout(() => {
+    document.getElementById('splash').classList.add('hidden');
+    navigate('home');
+    initVoice();
+    console.log('✅ ApexPro Global iniciado com sucesso! Profissionais carregados:', db.professionals.length);
+}, 600);
+
+window.addEventListener('storage', (e) => {
+    if (e.key === DB_KEY) { loadDB(); navigate('home'); }
+});
+</script>
+</body>
+</html>
